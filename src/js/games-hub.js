@@ -94,7 +94,7 @@ export class GamesHub {
 
   _buildUI() {
     this.container.classList.add('games-hub');
-    this.container.innerHTML = '';
+    this.container.replaceChildren();
 
     // Top Game Selector Bar
     const bar = document.createElement('div');

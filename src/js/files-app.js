@@ -1,5 +1,6 @@
 /**
  * Lightweight GNOME Files (Nautilus) VFS Browser
+ * Trusted Types-safe DOM implementation (zero innerHTML).
  */
 export class FilesApp {
   constructor(container, { vfs, onOpenInTerminal }) {
@@ -13,7 +14,7 @@ export class FilesApp {
 
   _buildUI() {
     this.container.classList.add('files-app');
-    this.container.innerHTML = '';
+    this.container.replaceChildren();
 
     const nav = document.createElement('div');
     nav.className = 'files-nav';
@@ -45,14 +46,23 @@ export class FilesApp {
   render() {
     this.pathEl.textContent = this.cwd;
     const items = this.vfs.listDir(this.cwd) || [];
-    this.gridEl.innerHTML = '';
+    this.gridEl.replaceChildren();
 
     for (const item of items) {
       const tile = document.createElement('button');
       tile.type = 'button';
       tile.className = 'file-tile';
-      tile.innerHTML = `<span class="file-icon">${item.type === 'dir' ? '📁' : '📄'}</span><span class="file-name"></span>`;
-      tile.querySelector('.file-name').textContent = item.name;
+
+      const icon = document.createElement('span');
+      icon.className = 'file-icon';
+      icon.textContent = item.type === 'dir' ? '📁' : '📄';
+
+      const name = document.createElement('span');
+      name.className = 'file-name';
+      name.textContent = item.name;
+
+      tile.append(icon, name);
+
       tile.addEventListener('click', () => {
         const full = this.vfs.resolvePath(this.cwd, item.name);
         if (item.type === 'dir') {

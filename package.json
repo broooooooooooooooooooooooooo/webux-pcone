@@ -1,6 +1,6 @@
 {
   "name": "webux-pcone",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lightweight Debian Terminal & GNOME Desktop with Multi-Core Wasm CPU Emulator, SharedArrayBuffer, and WebGPU Gaming Engine (.swbn Isolated Web App)",
   "type": "module",
   "scripts": {

@@ -2,10 +2,18 @@ import { assemble } from './assembler.js';
 
 const MAX_LINES = 600;
 
+function span(text, cls = '') {
+  const el = document.createElement('span');
+  if (cls) el.className = cls;
+  el.textContent = text;
+  return el;
+}
+
 /**
  * Ultra-Fast Debian 12 (Bookworm) Terminal
  * Direct DOM ring-buffered output, zero-latency input, tab-completion,
  * command history, inline nano editor, real PCONE-32 Wasm assembly execution.
+ * 100% Trusted Types-compliant (zero innerHTML).
  */
 export class DebianTerminal {
   constructor(container, { vfs, cpu, getGpuBackend, onLaunchGame, onFsChange }) {
@@ -29,7 +37,7 @@ export class DebianTerminal {
 
   _buildUI() {
     this.container.classList.add('debian-term');
-    this.container.innerHTML = '';
+    this.container.replaceChildren();
 
     this.outputEl = document.createElement('div');
     this.outputEl.className = 'term-output';
@@ -82,13 +90,17 @@ export class DebianTerminal {
     else this.inputEl.focus();
   }
 
-  _updatePrompt() {
-    const shortCwd = this.cwd.replace(/^\/home\/user/, '~');
-    this.promptEl.innerHTML = `<span class="t-green">user@pcone</span>:<span class="t-blue">${this._esc(shortCwd)}</span>$ `;
+  _shortCwd() {
+    return this.cwd.replace(/^\/home\/user/, '~');
   }
 
-  _esc(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  _updatePrompt() {
+    this.promptEl.replaceChildren(
+      span('user@pcone', 't-green'),
+      document.createTextNode(':'),
+      span(this._shortCwd(), 't-blue'),
+      document.createTextNode('$ ')
+    );
   }
 
   println(text = '', cls = '') {
@@ -99,12 +111,24 @@ export class DebianTerminal {
     this._trimAndScroll();
   }
 
-  printHtml(html, cls = '') {
+  printNodes(nodes, cls = '') {
     const line = document.createElement('div');
     line.className = cls ? `term-line ${cls}` : 'term-line';
-    line.innerHTML = html;
+    for (const n of nodes) {
+      line.appendChild(typeof n === 'string' ? document.createTextNode(n) : n);
+    }
     this.outputEl.appendChild(line);
     this._trimAndScroll();
+  }
+
+  _printPromptEcho(text) {
+    this.printNodes([
+      span('user@pcone', 't-green'),
+      ':',
+      span(this._shortCwd(), 't-blue'),
+      '$ ',
+      text,
+    ]);
   }
 
   _trimAndScroll() {
@@ -117,10 +141,16 @@ export class DebianTerminal {
   _printBanner() {
     const tel = this.cpu.getTelemetry();
     const sabLabel = tel.isShared ? `SharedArrayBuffer (${tel.coreCount} cores)` : 'Single-Core Fallback';
-    this.printHtml(`<span class="t-bold t-cyan">Debian GNU/Linux 12 (bookworm)</span> — WebUX PCONE .swbn`);
-    this.printHtml(
-      `<span class="t-dim">CPU:</span> PCONE-32 Wasm (${this._esc(sabLabel)})  <span class="t-dim">GPU:</span> ${this._esc(this.getGpuBackend())}`
-    );
+    this.printNodes([
+      span('Debian GNU/Linux 12 (bookworm)', 't-bold t-cyan'),
+      ' — WebUX PCONE .swbn',
+    ]);
+    this.printNodes([
+      span('CPU:', 't-dim'),
+      ` PCONE-32 Wasm (${sabLabel})  `,
+      span('GPU:', 't-dim'),
+      ` ${this.getGpuBackend()}`,
+    ]);
     this.println('Type "help", "neofetch", "bench", "run fib.s", or "play doom3d".', 't-dim');
     this.println('');
   }
@@ -153,10 +183,10 @@ export class DebianTerminal {
       this._autocomplete();
     } else if (e.ctrlKey && e.key.toLowerCase() === 'l') {
       e.preventDefault();
-      this.outputEl.innerHTML = '';
+      this.outputEl.replaceChildren();
     } else if (e.ctrlKey && e.key.toLowerCase() === 'c') {
       e.preventDefault();
-      this.printHtml(`${this.promptEl.innerHTML}${this._esc(this.inputEl.value)}^C`);
+      this._printPromptEcho(`${this.inputEl.value}^C`);
       this.inputEl.value = '';
     }
   }
@@ -199,7 +229,7 @@ export class DebianTerminal {
 
   runCommand(raw) {
     const line = raw.trim();
-    this.printHtml(`${this.promptEl.innerHTML}${this._esc(raw)}`);
+    this._printPromptEcho(raw);
     if (!line) return;
 
     this.history.push(line);
@@ -217,7 +247,7 @@ export class DebianTerminal {
         break;
 
       case 'clear':
-        this.outputEl.innerHTML = '';
+        this.outputEl.replaceChildren();
         break;
 
       case 'pwd':
@@ -259,19 +289,24 @@ export class DebianTerminal {
           for (const item of list) {
             const perm = item.type === 'dir' ? 'drwxr-xr-x' : '-rw-r--r--';
             const cls = item.type === 'dir' ? 't-blue t-bold' : '';
-            this.printHtml(
-              `<span class="t-dim">${perm} 1 user user ${String(item.size).padStart(5, ' ')}</span> <span class="${cls}">${this._esc(item.name)}</span>`
-            );
+            this.printNodes([
+              span(`${perm} 1 user user ${String(item.size).padStart(5, ' ')} `, 't-dim'),
+              span(item.name, cls),
+            ]);
           }
+        } else if (list.length === 0) {
+          this.printNodes([span('(empty)', 't-dim')]);
         } else {
-          const html = list
-            .map((it) =>
+          const nodes = [];
+          list.forEach((it, idx) => {
+            if (idx > 0) nodes.push('   ');
+            nodes.push(
               it.type === 'dir'
-                ? `<span class="t-blue t-bold">${this._esc(it.name)}/</span>`
-                : `<span>${this._esc(it.name)}</span>`
-            )
-            .join('   ');
-          this.printHtml(html || '<span class="t-dim">(empty)</span>');
+                ? span(`${it.name}/`, 't-blue t-bold')
+                : span(it.name)
+            );
+          });
+          this.printNodes(nodes);
         }
         break;
       }
@@ -362,18 +397,20 @@ export class DebianTerminal {
       case 'neofetch': {
         const tel = this.cpu.getTelemetry();
         const gpu = this.getGpuBackend();
-        const lines = [
-          `<span class="t-red t-bold">   _,met$$$$$gg.      </span> <span class="t-green t-bold">user@pcone-debian</span>`,
-          `<span class="t-red t-bold"> ,g$$$$$$$$$$$$$$$P.  </span> -----------------`,
-          `<span class="t-red t-bold">,g$$P"     """Y$$.".  </span> <span class="t-cyan">OS:</span> Debian GNU/Linux 12 (bookworm) .swbn`,
-          `<span class="t-red t-bold">$$P'              \`$$$</span> <span class="t-cyan">DE:</span> GNOME 46 Lightweight Shell`,
-          `<span class="t-red t-bold">$$P       ,ggs.     \`$</span> <span class="t-cyan">CPU:</span> PCONE-32 Wasm (${tel.coreCount} cores)`,
-          `<span class="t-red t-bold">d$$'     ,$P"'   .    </span> <span class="t-cyan">IPC:</span> ${tel.isShared ? 'SharedArrayBuffer + Atomics' : 'ArrayBuffer (non-isolated)'}`,
-          `<span class="t-red t-bold">$$P      d$'     ,    </span> <span class="t-cyan">GPU:</span> ${this._esc(gpu)} High-Performance`,
-          `<span class="t-red t-bold">$$:      $$.   -    , </span> <span class="t-cyan">VRAM:</span> 640x360 RGBA32 (60 FPS Target)`,
-          `<span class="t-red t-bold"> \`$$.                 </span> <span class="t-cyan">Memory:</span> ${(tel.shmBytes / 1024).toFixed(0)} KB Shared + 64 KB/core RAM`,
+        const rows = [
+          ['   _,met$$$$$gg.      ', 'user@pcone-debian', 't-green t-bold'],
+          [' ,g$$$$$$$$$$$$$$$P.  ', '-----------------', ''],
+          [' ,g$$P"     """Y$$.". ', `OS: Debian GNU/Linux 12 (bookworm) .swbn`, 't-cyan'],
+          [' $$P\'              `$$$', 'DE: GNOME 46 Lightweight Shell', 't-cyan'],
+          [' $$P       ,ggs.     `$', `CPU: PCONE-32 Wasm (${tel.coreCount} cores)`, 't-cyan'],
+          [' d$$\'     ,$P"\'   .    ', `IPC: ${tel.isShared ? 'SharedArrayBuffer + Atomics' : 'ArrayBuffer'}`, 't-cyan'],
+          [' $$P      d$\'     ,    ', `GPU: ${gpu} High-Performance`, 't-cyan'],
+          [' $$:      $$.   -    , ', 'VRAM: 640x360 RGBA32 (60 FPS Target)', 't-cyan'],
+          ['  `$$.                 ', `Memory: ${(tel.shmBytes / 1024).toFixed(0)} KB Shared + 64 KB/core RAM`, 't-cyan'],
         ];
-        lines.forEach((l) => this.printHtml(l));
+        rows.forEach(([art, info, cls]) => {
+          this.printNodes([span(art, 't-red t-bold'), ' ', span(info, cls)]);
+        });
         break;
       }
 
@@ -423,9 +460,10 @@ export class DebianTerminal {
       case 'bench': {
         this.println('Running multi-core Wasm CPU benchmark across all cores...', 't-yellow');
         const res = this.cpu.runBenchmark(10_000_000);
-        this.printHtml(
-          `<span class="t-green t-bold">Result:</span> ${res.mips.toFixed(1)} MIPS across ${res.cores} Wasm core(s) in ${res.elapsedMs.toFixed(1)} ms (${res.sharedMemory ? 'SharedArrayBuffer' : 'Single-Core'})`
-        );
+        this.printNodes([
+          span('Result:', 't-green t-bold'),
+          ` ${res.mips.toFixed(1)} MIPS across ${res.cores} Wasm core(s) in ${res.elapsedMs.toFixed(1)} ms (${res.sharedMemory ? 'SharedArrayBuffer' : 'Single-Core'})`,
+        ]);
         break;
       }
 

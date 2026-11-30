@@ -1,6 +1,7 @@
 /**
  * Lightweight GNOME System Monitor
  * Live Multi-Core Wasm CPU, SharedArrayBuffer, and WebGPU Telemetry.
+ * Built with Trusted Types-safe DOM APIs (zero innerHTML).
  */
 export class SystemMonitor {
   constructor(container, { cpu, getGpuBackend }) {
@@ -13,10 +14,29 @@ export class SystemMonitor {
 
   _buildUI() {
     this.container.classList.add('sysmon');
-    this.container.innerHTML = '';
+    this.container.replaceChildren();
 
     this.summaryEl = document.createElement('div');
     this.summaryEl.className = 'sysmon-summary';
+
+    this.statValues = {};
+    for (const [key, label] of [
+      ['arch', 'Architecture'],
+      ['shm', 'Shared Memory'],
+      ['gpu', 'Graphics API'],
+      ['frame', 'Frame Compute'],
+    ]) {
+      const card = document.createElement('div');
+      card.className = 'sysmon-stat';
+      const lbl = document.createElement('span');
+      lbl.className = 'sysmon-label';
+      lbl.textContent = label;
+      const val = document.createElement('strong');
+      val.textContent = '—';
+      card.append(lbl, val);
+      this.summaryEl.appendChild(card);
+      this.statValues[key] = val;
+    }
 
     this.coresEl = document.createElement('div');
     this.coresEl.className = 'sysmon-cores';
@@ -46,23 +66,32 @@ export class SystemMonitor {
   refresh() {
     if (!this.cpu.ready) return;
     const tel = this.cpu.getTelemetry();
-    this.summaryEl.innerHTML = `
-      <div class="sysmon-stat"><span class="sysmon-label">Architecture</span><strong>PCONE-32 Wasm</strong></div>
-      <div class="sysmon-stat"><span class="sysmon-label">Shared Memory</span><strong>${tel.isShared ? 'SharedArrayBuffer' : 'ArrayBuffer'}</strong></div>
-      <div class="sysmon-stat"><span class="sysmon-label">Graphics API</span><strong>${this.getGpuBackend()}</strong></div>
-      <div class="sysmon-stat"><span class="sysmon-label">Frame Compute</span><strong>${(tel.lastFrameTimeUs / 1000).toFixed(2)} ms</strong></div>
-    `;
+    this.statValues.arch.textContent = 'PCONE-32 Wasm';
+    this.statValues.shm.textContent = tel.isShared ? 'SharedArrayBuffer' : 'ArrayBuffer';
+    this.statValues.gpu.textContent = this.getGpuBackend();
+    this.statValues.frame.textContent = `${(tel.lastFrameTimeUs / 1000).toFixed(2)} ms`;
 
     if (this.coresEl.children.length !== tel.coreCount) {
-      this.coresEl.innerHTML = '';
+      this.coresEl.replaceChildren();
       for (let i = 0; i < tel.coreCount; i++) {
         const row = document.createElement('div');
         row.className = 'core-row';
-        row.innerHTML = `
-          <span class="core-name">Core ${i}</span>
-          <div class="core-track"><div class="core-fill"></div></div>
-          <span class="core-val">0%</span>
-        `;
+
+        const name = document.createElement('span');
+        name.className = 'core-name';
+        name.textContent = `Core ${i}`;
+
+        const track = document.createElement('div');
+        track.className = 'core-track';
+        const fill = document.createElement('div');
+        fill.className = 'core-fill';
+        track.appendChild(fill);
+
+        const val = document.createElement('span');
+        val.className = 'core-val';
+        val.textContent = '0%';
+
+        row.append(name, track, val);
         this.coresEl.appendChild(row);
       }
     }
