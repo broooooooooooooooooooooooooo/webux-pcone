@@ -96,7 +96,7 @@ async function buildSwbn() {
     versions: [
       {
         version: pkg.version,
-        src: 'https://broooooooooooooooooooooooooo.github.io/webux-pcone/webux-pcone.swbn',
+        src: 'https://github.com/broooooooooooooooooooooooooo/webux-pcone/releases/download/latest/webux-pcone.swbn',
       },
     ],
   };
