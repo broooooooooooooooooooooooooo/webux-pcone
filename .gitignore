@@ -1,5 +1,7 @@
 node_modules/
 wasm-cpu/target/
 dist/
+src/v86/
+src/os/
 *.pem
 .DS_Store

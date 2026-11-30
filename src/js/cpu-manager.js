@@ -68,7 +68,9 @@ export class CpuManager {
       Atomics.store(this.ctrl, CTRL_NUM_CORES, this.coreCount);
       const readyPromises = [];
       for (let i = 0; i < this.coreCount; i++) {
-        const w = new Worker(new URL('./cpu-worker.js', import.meta.url), { type: 'module' });
+        const workerHref = new URL('./cpu-worker.js', import.meta.url).href;
+        const workerUrl = globalThis.__pconeScriptUrl ? globalThis.__pconeScriptUrl(workerHref) : workerHref;
+        const w = new Worker(workerUrl, { type: 'module' });
         readyPromises.push(
           new Promise((resolve) => {
             w.onmessage = (ev) => {

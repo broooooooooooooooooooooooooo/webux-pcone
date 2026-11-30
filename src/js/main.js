@@ -1,5 +1,6 @@
 import { CpuManager } from './cpu-manager.js';
 import { VirtualFS } from './vfs.js';
+import { DebianVM } from './debian-vm.js';
 import { DebianTerminal } from './debian-terminal.js';
 import { GamesHub } from './games-hub.js';
 import { SystemMonitor } from './system-monitor.js';
@@ -15,7 +16,6 @@ async function boot() {
   const gameModeBtn = document.getElementById('btn-gamemode');
   const fullscreenBtn = document.getElementById('btn-fullscreen');
 
-  // Update GNOME top bar clock
   const updateClock = () => {
     const now = new Date();
     clockEl.textContent = now.toLocaleTimeString([], {
@@ -34,26 +34,41 @@ async function boot() {
   const vfs = new VirtualFS();
   const wm = new GnomeWM(workspaceEl, dockEl);
 
-  // Responsive initial window placement
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const termW = Math.min(540, Math.floor(vw * 0.44));
-  const gameW = Math.min(680, Math.floor(vw * 0.50));
-  const winH = Math.min(480, vh - 128);
+  const vmW = Math.min(760, Math.floor(vw * 0.56));
+  const gameW = Math.min(540, Math.floor(vw * 0.40));
+  const winH = Math.min(520, vh - 124);
 
+  let debianVm = null;
   let gamesHub = null;
   let terminal = null;
   let filesApp = null;
 
-  // 1. Gaming Hub Window (WebGPU + Multi-Core Wasm 60 FPS)
+  // 1. Real Debian 12 Linux ISO Virtual Machine (v86 x86 Wasm)
+  const vmBody = wm.createWindow({
+    id: 'debian-vm',
+    title: 'Debian GNU/Linux 12 (Bookworm) — Real ISO x86 VM',
+    x: 16,
+    y: 16,
+    width: vmW,
+    height: winH,
+    open: true,
+    onFocus: () => debianVm && debianVm.setKeyboardActive(true),
+  });
+  debianVm = new DebianVM(vmBody);
+  debianVm.boot();
+
+  // 2. Gaming Hub Window (WebGPU + Multi-Core Wasm 60 FPS)
   const gameBody = wm.createWindow({
     id: 'games',
     title: 'PCONE Gaming — WebGPU + Multi-Core Wasm (60 FPS)',
-    x: Math.max(16, vw - gameW - 20),
-    y: 20,
+    x: Math.max(16, vw - gameW - 16),
+    y: 16,
     width: gameW,
     height: winH,
     open: true,
+    onFocus: () => debianVm && debianVm.setKeyboardActive(false),
     onToggleVisible: (vis) => {
       if (!gamesHub) return;
       if (vis) gamesHub.start();
@@ -63,16 +78,19 @@ async function boot() {
   gamesHub = new GamesHub(gameBody, { cpu });
   const gpuBackend = await gamesHub.init();
 
-  // 2. Debian 12 Terminal Window
+  // 3. Fast PCONE-32 Terminal Window (click Dock -> Terminal to open)
   const termBody = wm.createWindow({
     id: 'terminal',
-    title: 'user@pcone: ~ — Debian 12 Terminal',
-    x: 20,
-    y: 20,
-    width: termW,
-    height: winH,
-    open: true,
-    onFocus: () => terminal && terminal.focus(),
+    title: 'PCONE-32 Fast Terminal (Wasm RISC Shell)',
+    x: 80,
+    y: 52,
+    width: 560,
+    height: 400,
+    open: false,
+    onFocus: () => {
+      if (debianVm) debianVm.setKeyboardActive(false);
+      if (terminal) terminal.focus();
+    },
   });
   terminal = new DebianTerminal(termBody, {
     vfs,
@@ -85,27 +103,29 @@ async function boot() {
     onFsChange: () => filesApp && filesApp.render(),
   });
 
-  // 3. System Monitor Window (minimized initially, click dock to open)
+  // 4. System Monitor Window
   const sysBody = wm.createWindow({
     id: 'sysmon',
     title: 'System Monitor — Wasm Cores & SharedArrayBuffer',
-    x: 110,
-    y: 72,
+    x: 120,
+    y: 76,
     width: 520,
     height: 360,
     open: false,
+    onFocus: () => debianVm && debianVm.setKeyboardActive(false),
   });
   new SystemMonitor(sysBody, { cpu, getGpuBackend: () => gpuBackend });
 
-  // 4. Files (Nautilus) Window (minimized initially, click dock to open)
+  // 5. Files (Nautilus) Window
   const filesBody = wm.createWindow({
     id: 'files',
-    title: 'Files — Debian VFS',
-    x: 150,
-    y: 96,
+    title: 'Files — PCONE VFS',
+    x: 160,
+    y: 100,
     width: 560,
     height: 380,
     open: false,
+    onFocus: () => debianVm && debianVm.setKeyboardActive(false),
   });
   filesApp = new FilesApp(filesBody, {
     vfs,
@@ -115,16 +135,13 @@ async function boot() {
     },
   });
 
-  // Hardware status indicator in GNOME Top Bar
   const tel = cpu.getTelemetry();
-  statusEl.textContent = `${tel.coreCount}C Wasm · ${tel.isShared ? 'SAB' : '1T'} · ${gpuBackend}`;
+  statusEl.textContent = `Debian 12 ISO · ${tel.coreCount}C Wasm · ${tel.isShared ? 'SAB' : '1T'} · ${gpuBackend}`;
 
-  // Dock icon bindings
   for (const btn of dockEl.querySelectorAll('[data-app]')) {
     btn.addEventListener('click', () => wm.toggle(btn.dataset.app));
   }
 
-  // Top bar buttons
   activitiesBtn.addEventListener('click', () => {
     wm.setOverview(!wm.overviewActive);
     activitiesBtn.classList.toggle('active', wm.overviewActive);
@@ -147,9 +164,11 @@ async function boot() {
     }
   });
 
-  // Global keyboard shortcuts (Alt+T = Terminal, Alt+G = Games, Alt+A = Activities)
   window.addEventListener('keydown', (e) => {
-    if (e.altKey && e.key.toLowerCase() === 't') {
+    if (e.altKey && e.key.toLowerCase() === 'd') {
+      e.preventDefault();
+      wm.show('debian-vm');
+    } else if (e.altKey && e.key.toLowerCase() === 't') {
       e.preventDefault();
       wm.show('terminal');
     } else if (e.altKey && e.key.toLowerCase() === 'g') {
@@ -162,7 +181,7 @@ async function boot() {
     }
   });
 
-  wm.focus('terminal');
+  wm.focus('debian-vm');
 }
 
 boot().catch((err) => {
