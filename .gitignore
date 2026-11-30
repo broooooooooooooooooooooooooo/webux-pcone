@@ -1,0 +1,5 @@
+node_modules/
+wasm-cpu/target/
+dist/
+*.pem
+.DS_Store

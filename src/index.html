@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebUX PCONE — Debian 12 &amp; GNOME Gaming IWA (.swbn)</title>
+  <meta name="description" content="Lightweight Debian 12 terminal and GNOME desktop powered by a multi-core Wasm CPU emulator, SharedArrayBuffer, and WebGPU graphics.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link rel="stylesheet" href="./styles/gnome.css">
+</head>
+<body class="gamemode-perf">
+  <!-- GNOME Top Bar -->
+  <header class="gnome-topbar" role="banner">
+    <div class="topbar-left">
+      <button type="button" id="btn-activities" class="topbar-pill">Activities</button>
+      <span class="topbar-hw" id="topbar-hw-status">Booting Wasm CPU...</span>
+    </div>
+
+    <div class="topbar-center" id="topbar-clock">Mon 00:00</div>
+
+    <div class="topbar-right">
+      <button type="button" id="btn-gamemode" class="topbar-pill">Game Mode: ON</button>
+      <button type="button" id="btn-fullscreen" class="topbar-pill">Fullscreen</button>
+    </div>
+  </header>
+
+  <!-- GNOME Desktop Workspace -->
+  <main class="gnome-workspace" id="gnome-workspace" aria-label="GNOME Desktop Workspace"></main>
+
+  <!-- GNOME Dash / Dock -->
+  <nav class="gnome-dock" id="gnome-dock" aria-label="Application Dock">
+    <button type="button" class="dock-item" data-app="terminal" title="Debian 12 Terminal (Alt+T)">
+      <svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <polyline points="4 17 10 11 4 5"></polyline>
+        <line x1="12" y1="19" x2="20" y2="19"></line>
+      </svg>
+      <span>Terminal</span>
+    </button>
+
+    <button type="button" class="dock-item" data-app="games" title="60 FPS WebGPU Gaming Hub (Alt+G)">
+      <svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+        <line x1="6" y1="12" x2="10" y2="12"></line>
+        <line x1="8" y1="10" x2="8" y2="14"></line>
+        <circle cx="16" cy="11" r="1"></circle>
+        <circle cx="18" cy="13" r="1"></circle>
+      </svg>
+      <span>Games</span>
+    </button>
+
+    <button type="button" class="dock-item" data-app="sysmon" title="System Monitor">
+      <svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+      </svg>
+      <span>Monitor</span>
+    </button>
+
+    <button type="button" class="dock-item" data-app="files" title="GNOME Files">
+      <svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+      </svg>
+      <span>Files</span>
+    </button>
+  </nav>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

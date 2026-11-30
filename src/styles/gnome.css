@@ -1,0 +1,609 @@
+/* ============================================================================
+   WebUX PCONE — Lightweight GNOME 46 (Adwaita Dark) & Debian 12 Terminal CSS
+   100% self-contained (zero external CDN), hardware-composited for 60 FPS.
+   ============================================================================ */
+
+:root {
+  --bg-desktop: #12151a;
+  --bg-topbar: rgba(20, 22, 26, 0.92);
+  --bg-window: #22252a;
+  --bg-header: #2b2f36;
+  --bg-surface: #181a1f;
+  --bg-terminal: #121418;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-focus: rgba(255, 255, 255, 0.2);
+  --text-primary: #eef1f5;
+  --text-muted: #9aa3b2;
+  --accent-adwaita: #3584e4;
+  --accent-green: #33d17a;
+  --accent-amber: #f6d32d;
+  --accent-red: #e01b24;
+  --font-ui: system-ui, -apple-system, "Cantarell", "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  color: var(--text-primary);
+  background: radial-gradient(circle at 22% 28%, #1d2838 0%, #141922 52%, #0e1117 100%);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* --- GNOME Top Bar --- */
+.gnome-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 32px;
+  padding: 0 12px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  background: var(--bg-topbar);
+  border-bottom: 1px solid var(--border-subtle);
+  z-index: 9000;
+  font-size: 12.5px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar-center {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.topbar-pill {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.topbar-pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.topbar-pill.active {
+  background: rgba(53, 132, 228, 0.25);
+  border-color: rgba(53, 132, 228, 0.55);
+}
+
+.topbar-hw {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* --- Workspace --- */
+.gnome-workspace {
+  position: fixed;
+  top: 32px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  transition: transform 180ms ease;
+}
+
+.gnome-workspace.overview {
+  transform: scale(0.88);
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--border-subtle);
+}
+
+/* --- GNOME Windows --- */
+.gnome-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-window);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.52);
+  overflow: hidden;
+  will-change: left, top;
+}
+
+.gnome-window.focused {
+  border-color: var(--border-focus);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.68);
+}
+
+.gnome-window.maximized {
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: calc(100% - 62px) !important;
+  border-radius: 0;
+}
+
+.win-header {
+  height: 36px;
+  padding: 0 10px 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: grab;
+  flex-shrink: 0;
+}
+
+.win-header:active {
+  cursor: grabbing;
+}
+
+.win-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.win-ctrl-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.win-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.win-ctrl-btn.win-close:hover {
+  background: var(--accent-red);
+}
+
+.win-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+}
+
+.win-resize-handle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+}
+
+/* --- GNOME Dash / Dock --- */
+.gnome-dock {
+  position: fixed;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 52px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(26, 29, 35, 0.88);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48);
+  z-index: 9000;
+}
+
+.dock-item {
+  position: relative;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background 120ms ease, transform 120ms ease;
+}
+
+.dock-item:hover {
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateY(-2px);
+}
+
+.dock-item.running::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-adwaita);
+}
+
+.dock-svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* --- Debian 12 Terminal --- */
+.debian-term {
+  background: var(--bg-terminal);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.42;
+  padding: 10px 12px;
+  user-select: text;
+}
+
+.term-output {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.term-line {
+  min-height: 1.42em;
+}
+
+.term-input-row {
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.term-prompt {
+  white-space: pre;
+  flex-shrink: 0;
+}
+
+.term-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  caret-color: var(--accent-green);
+}
+
+.t-green { color: #57e389; }
+.t-blue { color: #62a0ea; }
+.t-cyan { color: #5bc0de; }
+.t-yellow { color: #f8e45c; }
+.t-red { color: #f66151; }
+.t-dim { color: #7e8899; }
+.t-bold { font-weight: 700; }
+
+/* Inline Nano Editor */
+.term-nano {
+  position: absolute;
+  inset: 0;
+  background: #101216;
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+}
+
+.term-nano-header,
+.term-nano-footer {
+  padding: 5px 10px;
+  font-size: 12px;
+  background: #242933;
+  color: var(--text-primary);
+}
+
+.term-nano-area {
+  flex: 1;
+  background: #101216;
+  color: var(--text-primary);
+  border: none;
+  outline: none;
+  padding: 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  resize: none;
+}
+
+/* --- Gaming Hub (WebGPU + Multi-Core Wasm) --- */
+.games-hub {
+  background: #0b0d11;
+}
+
+.games-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  background: #1b1e24;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.game-tab,
+.game-toggle {
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.game-tab.active,
+.game-toggle.active {
+  background: var(--accent-adwaita);
+  border-color: var(--accent-adwaita);
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.games-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #06070a;
+}
+
+.games-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  outline: none;
+}
+
+.games-hud {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(10, 12, 16, 0.78);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-green);
+  pointer-events: none;
+}
+
+.games-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(10, 12, 16, 0.76);
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* --- System Monitor --- */
+.sysmon {
+  padding: 14px;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.sysmon-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.sysmon-stat {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+}
+
+.sysmon-label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.sysmon-cores {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.core-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 84px;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.core-track {
+  height: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.core-fill {
+  height: 100%;
+  background: var(--accent-adwaita);
+  transition: width 180ms ease;
+}
+
+.sysmon-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.sysmon-bench-out {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--accent-green);
+}
+
+.gnome-btn,
+.gnome-btn-sm {
+  border: none;
+  border-radius: 8px;
+  background: var(--accent-adwaita);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gnome-btn {
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+.gnome-btn-sm {
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
+/* --- Files (Nautilus) --- */
+.files-app {
+  padding: 10px;
+  gap: 10px;
+}
+
+.files-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.files-path {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.files-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 180px;
+}
+
+.file-tile {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 8px;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.file-tile:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.file-icon {
+  font-size: 20px;
+}
+
+.file-name {
+  font-size: 11.5px;
+  word-break: break-all;
+}
+
+.files-preview {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 10px;
+  background: var(--bg-terminal);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  overflow: auto;
+  user-select: text;
+}

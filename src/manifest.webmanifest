@@ -1,0 +1,20 @@
+{
+  "name": "WebUX PCONE — Debian & GNOME Gaming IWA",
+  "short_name": "WebUX PCONE",
+  "version": "1.0.0",
+  "id": "/",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1e1e1e",
+  "theme_color": "#1e1e1e",
+  "description": "Lightweight Debian Terminal and GNOME Desktop powered by a multi-core Wasm CPU emulator, SharedArrayBuffer, and WebGPU.",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

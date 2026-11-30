@@ -1,0 +1,17 @@
+{
+  "name": "webux-pcone",
+  "version": "1.0.0",
+  "description": "Lightweight Debian Terminal & GNOME Desktop with Multi-Core Wasm CPU Emulator, SharedArrayBuffer, and WebGPU Gaming Engine (.swbn Isolated Web App)",
+  "type": "module",
+  "scripts": {
+    "build:wasm": "cargo build --manifest-path wasm-cpu/Cargo.toml --target wasm32-unknown-unknown --release && cp wasm-cpu/target/wasm32-unknown-unknown/release/pcone_cpu.wasm src/wasm/cpu.wasm",
+    "build:swbn": "node scripts/build-swbn.mjs",
+    "build": "npm run build:wasm && npm run build:swbn",
+    "dev": "node scripts/dev-server.mjs",
+    "verify": "node --check scripts/dev-server.mjs && node --check scripts/build-swbn.mjs && for f in src/js/*.js; do node --check \"$f\" || exit 1; done && jq empty src/manifest.webmanifest && jq empty update_manifest.json && echo 'All checks passed'"
+  },
+  "devDependencies": {
+    "wbn": "^0.0.10",
+    "wbn-sign": "^0.3.3"
+  }
+}
