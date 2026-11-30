@@ -55,7 +55,9 @@ function walkFiles(dir, base = '') {
 async function buildSwbn() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const privateKey = loadOrCreateSigningKey();
-  const webBundleId = new wbnSign.WebBundleId(privateKey).serializeWithIsolatedWebAppOrigin();
+  const bundleIdObj = new wbnSign.WebBundleId(privateKey);
+  const webBundleId = bundleIdObj.serialize();
+  const iwaOrigin = bundleIdObj.serializeWithIsolatedWebAppOrigin();
 
   const builder = new wbn.BundleBuilder();
   const files = walkFiles(SRC_DIR);
@@ -71,10 +73,10 @@ async function buildSwbn() {
       'Content-Security-Policy': IWA_CSP,
     };
 
-    const url = `${webBundleId}${rel}`;
+    const url = `${iwaOrigin}${rel}`;
     builder.addExchange(url, 200, headers, content);
     if (rel === 'index.html') {
-      builder.addExchange(webBundleId, 200, headers, content);
+      builder.addExchange(iwaOrigin, 200, headers, content);
     }
   }
 
