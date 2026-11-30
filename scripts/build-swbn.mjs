@@ -78,6 +78,9 @@ async function buildSwbn() {
     if (rel === 'index.html') {
       builder.addExchange(iwaOrigin, 200, headers, content);
     }
+    if (rel === 'manifest.webmanifest') {
+      builder.addExchange(`${iwaOrigin}.well-known/manifest.webmanifest`, 200, headers, content);
+    }
   }
 
   const unsignedBundle = builder.createBundle();
