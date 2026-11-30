@@ -24,6 +24,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install ISO packaging tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xorriso p7zip-full cpio gzip
+
       - name: Install dependencies
         run: npm ci
 

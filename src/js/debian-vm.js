@@ -18,8 +18,8 @@ if (typeof trustedTypes !== 'undefined' && !globalThis.__pconeScriptUrl) {
   }
 }
 
-const DEFAULT_ISO_URL = './os/debian-bookworm-i386-mini.iso';
-const DEFAULT_ISO_NAME = 'debian-bookworm-i386-mini.iso (Official Debian 12 i386)';
+const DEFAULT_ISO_URL = './os/debian-bookworm-live.iso';
+const DEFAULT_ISO_NAME = 'debian-bookworm-live.iso (Debian 12 i386 Live)';
 
 /**
  * Real Debian 12 Linux ISO Virtual Machine (x86 Wasm via v86)
